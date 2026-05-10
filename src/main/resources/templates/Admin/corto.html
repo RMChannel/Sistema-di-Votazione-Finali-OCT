@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classifica Corto - Admin OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-voti.css}">
+    <link rel="stylesheet" th:href="@{/css/corto.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="admin-container">
+    <a th:href="@{/admin}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+    </a>
+
+    <div class="logo-header" style="text-align: left; margin-bottom: 2rem;">
+        <p>Classifiche Live</p>
+        <h1>Corto Cinematografico</h1>
+    </div>
+
+    <!-- Sezione Giorno Attivo (Configurazione Globale) -->
+    <div class="config-section" style="margin-bottom: 2.5rem; padding: 1.5rem; background: #fff; border-radius: var(--radius-lg); border: 1.5px solid #e2e8f0;">
+        <h3 style="margin-top: 0; margin-bottom: 1rem; color: var(--primary-800); font-size: 1.1rem;">
+            <i class="fas fa-calendar-check"></i> Configurazione Giorno Attivo
+            <span style="font-weight: 400; font-size: 0.85rem; color: var(--text-muted); margin-left: 0.5rem;">(Determina per quale giorno votano i giudici popolari)</span>
+        </h3>
+        <div class="day-selector" style="margin-bottom: 0;">
+            <button type="button" class="day-btn active-day-btn" th:classappend="${activeDay == 1 ? 'active' : ''}" onclick="setActiveDay(1)">Attiva Giorno 1</button>
+            <button type="button" class="day-btn active-day-btn" th:classappend="${activeDay == 2 ? 'active' : ''}" onclick="setActiveDay(2)">Attiva Giorno 2</button>
+            <button type="button" class="day-btn active-day-btn" th:classappend="${activeDay == 3 ? 'active' : ''}" onclick="setActiveDay(3)">Attiva Giorno 3</button>
+            <button type="button" class="day-btn active-day-btn" th:classappend="${activeDay == 4 ? 'active' : ''}" onclick="setActiveDay(4)">Attiva Finale</button>
+        </div>
+    </div>
+
+    <!-- Sezione Visualizzazione (Locale Pagina) -->
+    <div class="view-selection-section" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h3 style="margin-bottom: 0.75rem; color: var(--primary-800); font-size: 1rem;">
+                <i class="fas fa-eye"></i> Visualizzazione Classifica
+            </h3>
+            <div class="day-selector" style="background: #e2e8f0; padding: 0.35rem; margin-bottom: 0;">
+                <button type="button" class="day-btn" th:classappend="${viewDay == 1 ? 'active' : ''}" onclick="changeViewDay(1)">Vedi Giorno 1</button>
+                <button type="button" class="day-btn" th:classappend="${viewDay == 2 ? 'active' : ''}" onclick="changeViewDay(2)">Vedi Giorno 2</button>
+                <button type="button" class="day-btn" th:classappend="${viewDay == 3 ? 'active' : ''}" onclick="changeViewDay(3)">Vedi Giorno 3</button>
+                <button type="button" class="day-btn" th:classappend="${viewDay == 4 ? 'active' : ''}" onclick="changeViewDay(4)">Vedi Finale</button>
+            </div>
+        </div>
+
+        <!-- Risultato Finale Popolare -->
+        <div th:if="${bestCorto.isPresent()}" class="finale-winner-banner">
+            <div class="banner-content">
+                <i class="fas fa-crown crown-icon"></i>
+                <div class="banner-text">
+                    <span class="banner-label">Vincitore Finale Popolare (+1 Punto Bonus)</span>
+                    <span class="banner-team" th:text="${bestCorto.get().nome}">Nome Squadra</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-actions">
+        <div class="search-filter">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="squadraSearch" placeholder="Cerca squadra...">
+            </div>
+        </div>
+        <button class="btn-giuria-modal" id="openGiuriaModal">
+            <i class="fas fa-award"></i> Vedi Giuria Qualità
+        </button>
+        <button class="btn-export" onclick="window.print()">
+            <i class="fas fa-print"></i> Stampa Report
+        </button>
+    </div>
+
+    <!-- Classifica Podio per Giorno -->
+    <section class="podio-giornaliero">
+        <h2 class="section-title">
+            <i class="fas fa-trophy"></i> Top 3 Podio per Giorno (Commissione Popolare)
+        </h2>
+        <div class="podio-container">
+            <div class="day-ranking" th:each="day : ${#numbers.sequence(1, 3)}" th:id="'day-' + ${day} + '-ranking'">
+                <h3><i class="fas fa-calendar-day"></i> Giorno <span th:text="${day}"></span></h3>
+                <ul class="ranking-list" th:id="'list-day-' + ${day}">
+                    <li th:each="s : ${squadre}" 
+                        th:if="${s.votoCortoPopolare(day) > 0}"
+                        th:data-score="${s.votoCortoPopolare(day)}"
+                        th:data-name="${s.nome}">
+                        <span class="rank"></span>
+                        <span class="name" th:text="${s.nome}"></span>
+                        <span class="score" th:text="${#numbers.formatDecimal(s.votoCortoPopolare(day), 1, 2)}"></span>
+                    </li>
+                </ul>
+            </div>
+            <!-- FINALE DAY 4 -->
+            <div class="day-ranking" id="day-4-ranking" style="border: 2px solid var(--primary-500); background: var(--primary-50);">
+                <h3 style="color: var(--primary-700);"><i class="fas fa-star"></i> CLASSIFICA FINALE</h3>
+                <ul class="ranking-list" id="list-day-4">
+                    <li th:each="s : ${squadre}" 
+                        th:if="${s.votoCortoFinalePopolare() > 0}"
+                        th:data-score="${s.votoCortoFinalePopolare()}"
+                        th:data-name="${s.nome}">
+                        <span class="rank"></span>
+                        <span class="name" th:text="${s.nome}"></span>
+                        <span class="score" th:text="${#numbers.formatDecimal(s.votoCortoFinalePopolare(), 1, 2)}"></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <div class="rankings-grid">
+        <!-- COMMISSIONE POPOLARE -->
+        <section>
+            <h2 class="section-title">
+                <i class="fas fa-users"></i> Commissione Popolare - <span th:text="'Giorno ' + ${viewDay}">Giorno X</span>
+            </h2>
+            <div class="table-wrapper">
+                <table id="popolareTable">
+                    <thead>
+                        <tr>
+                            <th data-sort="nome">Squadra <i class="fas fa-sort"></i></th>
+                            <th data-sort="voto">Media Popolare <i class="fas fa-sort"></i></th>
+                            <th>Dettagli Voti</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${squadre}" 
+                            th:if="${!#lists.isEmpty(s.cortoPopolare.?[giorno == __${viewDay}__])}"
+                            th:data-nome="${s.nome}" 
+                            th:data-voto="${s.votoCortoPopolare(viewDay)}">
+                            <td>
+                                <div class="squadra-name" th:text="${s.nome}">Nome Squadra</div>
+                            </td>
+                            <td>
+                                <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+                                    <span class="score-badge popolare-badge" 
+                                          th:text="${s.votoCortoPopolare(viewDay) == 0 ? 'N/D' : #numbers.formatDecimal(s.votoCortoPopolare(viewDay), 1, 2)}">
+                                        0.00
+                                    </span>
+                                    <div th:with="votiGiorno=${s.cortoPopolare.?[giorno == __${viewDay}__]}" 
+                                         style="font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 4px;">
+                                        <i class="fas fa-check-circle" th:style="${votiGiorno.size() == giudiciPopolare.size() ? 'color: #166534' : 'opacity: 0.3'}"></i>
+                                        <span th:text="${votiGiorno.size()} + '/' + ${giudiciPopolare.size()}">0/0</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="voti-dettaglio">
+                                    <div th:each="v : ${s.cortoPopolare}" th:if="${v.giorno == viewDay}" class="voto-item">
+                                        <div class="voto-item-header">
+                                            <span class="giudice-tag">
+                                                <i class="fas fa-user"></i> <span th:text="${v.giudice.realName}">Giudice</span>
+                                            </span>
+                                            <button class="btn-delete" 
+                                                    th:data-squadra="${s.id}" 
+                                                    th:data-squadra-nome="${s.nome}" 
+                                                    th:data-giudice="${v.giudice.username}" 
+                                                    data-type="popolare"
+                                                    onclick="deleteVoto(this)" 
+                                                    title="Elimina voto">
+                                                <i class="fas fa-trash-can"></i>
+                                            </button>
+                                        </div>
+                                        <div class="voto-metrics">
+                                            <div class="metric">
+                                                <span class="metric-label">Voto</span>
+                                                <span class="metric-value" th:text="${v.voto}">0</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div th:if="${#lists.isEmpty(s.cortoPopolare.?[giorno == __${viewDay}__])}" style="font-style: italic; opacity: 0.6;">
+                                        Nessun voto ricevuto
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal Giuria di Qualità -->
+    <div id="giuriaModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" id="closeGiuriaModal">
+                <i class="fas fa-times"></i>
+            </button>
+            <section style="margin-top: 0;">
+                <h2 class="section-title">
+                    <i class="fas fa-award"></i> Giuria di Qualità
+                </h2>
+                <div class="table-wrapper">
+                    <table id="giuriaTable">
+                        <thead>
+                            <tr>
+                                <th data-sort="nome">Squadra <i class="fas fa-sort"></i></th>
+                                <th data-sort="voto">Media Giuria <i class="fas fa-sort"></i></th>
+                                <th>Dettagli Voti Giudici</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${squadre}" 
+                                th:data-nome="${s.nome}" 
+                                th:data-voto="${s.votoCortoGiuria()}">
+                                <td>
+                                    <div class="squadra-name-container">
+                                        <div class="squadra-name" th:text="${s.nome}">Nome Squadra</div>
+                                        <span th:if="${bestCorto.isPresent() && bestCorto.get().id == s.id}" class="bonus-badge">
+                                            <i class="fas fa-plus"></i> 1 Popular Bonus
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+                                        <span class="score-badge giuria-badge" 
+                                              th:text="${s.cortoGiuria.isEmpty() ? 'N/D' : #numbers.formatDecimal(s.votoCortoGiuria(), 1, 2)}">
+                                            0.00
+                                        </span>
+                                        <div style="font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 4px;">
+                                            <i class="fas fa-check-circle" th:style="${s.cortoGiuria.size() == giudiciGiuria.size() ? 'color: #7c3aed' : 'opacity: 0.3'}"></i>
+                                            <span th:text="${s.cortoGiuria.size()} + '/' + ${giudiciGiuria.size()}">0/0</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="voti-dettaglio">
+                                        <div th:each="v : ${s.cortoGiuria}" class="voto-item">
+                                            <div class="voto-item-header">
+                                                <span class="giudice-tag">
+                                                    <i class="fas fa-user-circle"></i> <span th:text="${v.giudice.realName}">Giudice</span>
+                                                </span>
+                                                <button class="btn-delete" 
+                                                        th:data-squadra="${s.id}" 
+                                                        th:data-squadra-nome="${s.nome}" 
+                                                        th:data-giudice="${v.giudice.username}" 
+                                                        data-type="giuria"
+                                                        onclick="deleteVoto(this)" 
+                                                        title="Elimina voto">
+                                                    <i class="fas fa-trash-can"></i>
+                                                </button>
+                                            </div>
+                                            <div class="voto-metrics">
+                                                <div class="metric"><span class="metric-label">Orig</span><span class="metric-value" th:text="${v.originalita}">0</span></div>
+                                                <div class="metric"><span class="metric-label">Recit</span><span class="metric-value" th:text="${v.recitazione}">0</span></div>
+                                                <div class="metric"><span class="metric-label">Regia</span><span class="metric-value" th:text="${v.regia}">0</span></div>
+                                                <div class="metric"><span class="metric-label">Ader</span><span class="metric-value" th:text="${v.aderenza}">0</span></div>
+                                                <div class="metric"><span class="metric-label">Team</span><span class="metric-value" th:text="${v.lavoro_di_squadra}">0</span></div>
+                                                <div class="metric"><span class="metric-label">Tot</span><span class="metric-value" style="color: var(--primary-600);" th:text="${v.votoTotale()}">0</span></div>
+                                            </div>
+                                        </div>
+                                        <div th:if="${s.cortoGiuria.isEmpty()}" style="font-style: italic; opacity: 0.6;">
+                                            Nessun voto ricevuto
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="footer-info">
+        Sistema di Classifica in Tempo Reale - OCT
+    <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</div>
+
+<script th:src="@{/js/corto.js}"></script>
+</body>
+</html>

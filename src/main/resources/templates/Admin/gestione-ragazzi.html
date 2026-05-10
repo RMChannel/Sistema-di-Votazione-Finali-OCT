@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Ragazzi - Admin OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-voti.css}">
+    <link rel="stylesheet" th:href="@{/css/gestione-ragazzi.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="gestione-container">
+    <a th:href="@{/admin}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+    </a>
+
+    <div class="logo-header" style="text-align: left; margin-bottom: 2rem;">
+        <p>Configurazione Battle</p>
+        <h1>Gestione Ragazzi</h1>
+    </div>
+
+    <div class="header-actions">
+        <button class="btn-add-ragazzo">
+            <i class="fas fa-user-plus"></i> Nuovo Ragazzo
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Cognome</th>
+                    <th>Categoria</th>
+                    <th>Squadra</th>
+                    <th>Finale</th>
+                    <th style="text-align: right;">Azioni</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${ragazzi}" class="ragazzo-row">
+                    <td>
+                        <strong th:text="${r.nome}">Nome</strong>
+                    </td>
+                    <td th:text="${r.cognome}">Cognome</td>
+                    <td>
+                        <span class="categoria-tag" th:text="${r.categoria}">Categoria</span>
+                    </td>
+                    <td>
+                        <span class="squadra-tag" th:text="${r.squadra != null ? r.squadra.nome : 'Nessuna'}">Squadra</span>
+                    </td>
+                    <td>
+                        <i th:if="${r.finale}" class="fas fa-check-circle" style="color: var(--accent-primary);"></i>
+                        <i th:unless="${r.finale}" class="far fa-circle" style="color: var(--text-muted);"></i>
+                    </td>
+                    <td class="actions-cell">
+                        <button class="btn-action btn-edit" 
+                                th:data-uuid="${r.id}"
+                                th:data-nome="${r.nome}"
+                                th:data-cognome="${r.cognome}"
+                                th:data-categoria="${r.categoria}"
+                                th:data-finale="${r.finale}"
+                                th:data-squadra="${r.squadra != null ? r.squadra.id : ''}"
+                                onclick="openEditModal(this)">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-action btn-delete" 
+                                th:data-uuid="${r.id}"
+                                th:data-nome="${r.nome}"
+                                th:data-cognome="${r.cognome}"
+                                onclick="removeRagazzo(this)">
+                            <i class="fas fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addRagazzoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-plus"></i> Aggiungi Ragazzo</h2>
+            <p style="color: var(--text-muted);">Inserisci un nuovo partecipante alle battle.</p>
+        </div>
+        <form id="addRagazzoForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" name="nome" placeholder="es. Mario" maxlength="50" required>
+                </div>
+                <div class="form-group">
+                    <label>Cognome</label>
+                    <input type="text" name="cognome" placeholder="es. Rossi" maxlength="50" required>
+                </div>
+                <div class="form-group">
+                    <label>Squadra</label>
+                    <select name="squadra" required style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary);">
+                        <option value="" disabled selected>Seleziona Squadra</option>
+                        <option th:each="s : ${squadre}" th:value="${s.id}" th:text="${s.nome}">Squadra</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Categoria</label>
+                    <div class="categories-grid">
+                        <label th:each="cat : ${categorie}" class="radio-item">
+                            <input type="radio" name="categoria" th:value="${cat}" required>
+                            <span th:text="${cat}">Categoria</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="finale" id="add-finale" style="width: auto; margin: 0;">
+                    <label for="add-finale" style="margin: 0; cursor: pointer;">Finalista</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Annulla</button>
+                <button type="submit" class="btn-confirm">Aggiungi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editRagazzoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-edit"></i> Modifica Ragazzo</h2>
+            <p style="color: var(--text-muted);">Aggiorna i dati del partecipante.</p>
+        </div>
+        <form id="editRagazzoForm">
+            <input type="hidden" name="uuid">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" name="nome" required>
+                </div>
+                <div class="form-group">
+                    <label>Cognome</label>
+                    <input type="text" name="cognome" required>
+                </div>
+                <div class="form-group">
+                    <label>Squadra</label>
+                    <select name="squadra" required style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary);">
+                        <option value="" disabled>Seleziona Squadra</option>
+                        <option th:each="s : ${squadre}" th:value="${s.id}" th:text="${s.nome}">Squadra</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Categoria</label>
+                    <div class="categories-grid">
+                        <label th:each="cat : ${categorie}" class="radio-item">
+                            <input type="radio" name="categoria" th:value="${cat}" required>
+                            <span th:text="${cat}">Categoria</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="finale" id="edit-finale" style="width: auto; margin: 0;">
+                    <label for="edit-finale" style="margin: 0; cursor: pointer;">Finalista</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Annulla</button>
+                <button type="submit" class="btn-confirm">Salva Modifiche</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/gestione-ragazzi.js}"></script>
+
+    <div class="footer-info">
+        <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</body>
+</html>

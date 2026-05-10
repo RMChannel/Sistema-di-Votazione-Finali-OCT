@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voto Registrato - Finali Nazionali OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/corto-popolare-finale.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="status-container">
+    <div class="status-icon success">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    <h2>Voto Registrato con Successo</h2>
+    <p>Hai già espresso la tua preferenza per la finale dei cortometraggi. Grazie per la tua partecipazione!</p>
+    
+    <a th:href="@{/home}" class="btn-submit" style="text-decoration: none;">
+        Torna alla Dashboard
+    </a>
+</div>
+
+
+    <div class="footer-info">
+        <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</body>
+</html>

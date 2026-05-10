@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Giudici - Admin OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-voti.css}">
+    <link rel="stylesheet" th:href="@{/css/gestione-giudici.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="gestione-container">
+    <a th:href="@{/admin}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+    </a>
+
+    <div class="logo-header" style="text-align: left; margin-bottom: 2rem;">
+        <p>Configurazione Sistema</p>
+        <h1>Gestione Giudici</h1>
+    </div>
+
+    <div class="header-actions">
+        <button class="btn-add-giudice">
+            <i class="fas fa-user-plus"></i> Nuovo Giudice
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Nome Reale</th>
+                    <th>Ruoli Abilitati</th>
+                    <th style="text-align: right;">Azioni</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="g : ${giudici}" class="giudice-row">
+                    <td>
+                        <strong th:text="${g.username}">admin</strong>
+                    </td>
+                    <td th:text="${g.realName}">Nome Giudice</td>
+                    <td>
+                        <div class="roles-tags">
+                            <span th:each="r : ${g.ruoli}" 
+                                  class="role-tag" 
+                                  th:classappend="${r.contains('ADMIN') ? 'admin' : (r.contains('PARLATECI') ? 'parlateci' : (r.contains('TALENTO') ? 'talento' : (r.contains('CORTO') ? 'corto' : 'battle')))}"
+                                  th:text="${r}">Ruolo</span>
+                        </div>
+                    </td>
+                    <td class="actions-cell">
+                        <button class="btn-action btn-edit" 
+                                th:data-username="${g.username}"
+                                th:data-nome="${g.realName}"
+                                th:data-ruoli="${#strings.listJoin(g.ruoli, ',')}"
+                                onclick="openEditModal(this)">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-action btn-delete" 
+                                th:data-username="${g.username}"
+                                onclick="removeGiudice(this)"
+                                th:if="${g.username != giudice.username}">
+                            <i class="fas fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addGiudiceModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-plus"></i> Aggiungi Giudice</h2>
+            <p style="color: var(--text-muted);">Crea un nuovo account giudice con ruoli specifici.</p>
+        </div>
+        <form id="addGiudiceForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Username (ID Univoco)</label>
+                    <input type="text" name="username" placeholder="es. mario_rossi" required>
+                </div>
+                <div class="form-group">
+                    <label>Nome Completo</label>
+                    <input type="text" name="nome" placeholder="es. Mario Rossi" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Min. 8 caratteri" required>
+                </div>
+                <div class="form-group">
+                    <label>Ruoli Abilitati</label>
+                    <div class="roles-checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="ADMIN"> <span>Amministratore</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="PARLATECI_DI"> <span>Parlateci Di</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="PARLATECI_DI_INGLESE"> <span>Bonus Inglese</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="PROVA_TALENTO"> <span>Talento</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="CORTO_GIURIA"> <span>Corto Giuria</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="CORTO_POPOLARE"> <span>Corto Popolare</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="BATTLE_DANZA"> <span>Battle Danza</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="BATTLE_RECITAZIONE"> <span>Battle Recitazione</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="BATTLE_CANTO"> <span>Battle Canto</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="BATTLE_MUSICA"> <span>Battle Musica</span></label>
+                    </div>
+                </div>
+                <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="isCommissione" id="add-isCommissione" value="true" style="width: auto; margin: 0;">
+                    <label for="add-isCommissione" style="margin: 0; cursor: pointer; font-weight: 600; color: var(--primary-700);">Commissione Battle</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Annulla</button>
+                <button type="submit" class="btn-confirm">Crea Giudice</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editGiudiceModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-edit"></i> Modifica Giudice</h2>
+            <p style="color: var(--text-muted);">Aggiorna i dati o i ruoli del giudice selezionato.</p>
+        </div>
+        <form id="editGiudiceForm">
+            <input type="hidden" name="oldUsername">
+            <input type="hidden" name="oldNome">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Username (Identificativo univoco non modificabile)</label>
+                    <input type="text" name="username" readonly style="background-color: #f1f5f9; cursor: not-allowed; opacity: 0.8;">
+                </div>
+                <div class="form-group">
+                    <label>Nome Completo</label>
+                    <input type="text" name="nome" required>
+                </div>
+                <div class="form-group">
+                    <label>Password (lascia vuota per non cambiare)</label>
+                    <input type="password" name="password" placeholder="Nuova password opzionale">
+                </div>
+                <div class="form-group">
+                    <label>Ruoli Abilitati</label>
+                    <div class="roles-checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="ADMIN"> <span>Amministratore</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="PARLATECI_DI"> <span>Parlateci Di</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="PARLATECI_DI_INGLESE"> <span>Bonus Inglese</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="PROVA_TALENTO"> <span>Talento</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="CORTO_GIURIA"> <span>Corto Giuria</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="CORTO_POPOLARE"> <span>Corto Popolare</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="BATTLE_DANZA"> <span>Battle Danza</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="BATTLE_RECITAZIONE"> <span>Battle Recitazione</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="BATTLE_CANTO"> <span>Battle Canto</span></label>
+                        <label class="checkbox-item"><input type="checkbox" name="ruoli" value="BATTLE_MUSICA"> <span>Battle Musica</span></label>
+                    </div>
+                </div>
+                <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="isCommissione" id="edit-isCommissione" value="true" style="width: auto; margin: 0;">
+                    <label for="edit-isCommissione" style="margin: 0; cursor: pointer; font-weight: 600; color: var(--primary-700);">Commissione Battle</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Annulla</button>
+                <button type="submit" class="btn-confirm">Salva Modifiche</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/gestione-giudici.js}"></script>
+
+    <div class="footer-info">
+        <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</body>
+</html>

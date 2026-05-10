@@ -1,0 +1,395 @@
+name: All-Tests
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  # ──────────────────────────────────────────────
+  #  1. Build + Integration Test (RunningTest)
+  # ──────────────────────────────────────────────
+  build-and-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Test RunningTest
+        run: mvn -B test -Dtest=com.oct.votazionev3.RunningTest -Dspring.profiles.active=test
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Test Results (RunningTest)"
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+  # ──────────────────────────────────────────────
+  #  2. Basic & Model Tests (parallel)
+  # ──────────────────────────────────────────────
+  basic-tests:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Test Basic classes
+        run: >
+          mvn -B test
+          -Dtest="com.oct.votazionev3.BasicTests"
+          -Dspring.profiles.active=test
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Test Results (Basic)"
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+  # ──────────────────────────────────────────────
+  #  3. Legacy Controller Tests (parallel)
+  # ──────────────────────────────────────────────
+  legacy-controller-tests:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Test Legacy Controllers
+        run: >
+          mvn -B test
+          -Dtest="com.oct.votazionev3.Controller.Voti.ParlateciDi.ParlateciDiControllerTest,
+          com.oct.votazionev3.Controller.Voti.ProvaTalento.ProvaTalentoControllerTest"
+          -Dspring.profiles.active=test
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Test Results (Legacy Controllers)"
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+  # ──────────────────────────────────────────────
+  #  4. Corto & Admin Tests (parallel - New Categories)
+  # ──────────────────────────────────────────────
+  corto-admin-tests:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Test Corto and Admin
+        run: >
+          mvn -B test
+          -Dtest="com.oct.votazionev3.CortoVotiTests,
+          com.oct.votazionev3.AdminControllerTests"
+          -Dspring.profiles.active=test
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Test Results (Corto and Admin)"
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+  # ──────────────────────────────────────────────
+  #  4.5 Semi-Battle Tests (parallel)
+  # ──────────────────────────────────────────────
+  semi-battle-tests:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Test Semi-Battle (Model, Controller, Admin)
+        run: >
+          mvn -B test
+          -Dtest="com.oct.votazionev3.Model.Battle.Semifinali.Ragazzo.RagazzoModelTest,
+          com.oct.votazionev3.Controller.Voti.Battle.SemiBattleControllerTest,
+          com.oct.votazionev3.Controller.Admin.Voti.AdminSemiBattleControllerTest"
+          -Dspring.profiles.active=test
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Test Results (Semi-Battle)"
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+  # ──────────────────────────────────────────────
+  #  4.6 Final-Battle Tests (parallel)
+  # ──────────────────────────────────────────────
+  final-battle-tests:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Test Final-Battle (Controller, Admin)
+        run: >
+          mvn -B test
+          -Dtest="com.oct.votazionev3.Controller.Voti.Battle.FinaleBattleControllerTest,
+          com.oct.votazionev3.Controller.Admin.Voti.AdminFinaleBattleControllerTest"
+          -Dspring.profiles.active=test
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Test Results (Final-Battle)"
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+  # ──────────────────────────────────────────────
+  #  4.7 Admin Management Tests (parallel)
+  # ──────────────────────────────────────────────
+  admin-management-tests:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Test Admin Management (Voti & Entities)
+        run: >
+          mvn -B test
+          -Dtest="com.oct.votazionev3.Controller.Admin.Voti.AdminVotiControllerTests,
+          com.oct.votazionev3.Controller.Admin.Gestione.GestioneEntitiesControllerTests"
+          -Dspring.profiles.active=test
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Test Results (Admin Management)"
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+  # ──────────────────────────────────────────────
+  #  4.8 Log Tests (parallel)
+  # ──────────────────────────────────────────────
+  log-tests:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Test Log class and Integration
+        run: >
+          mvn -B test
+          -Dtest="com.oct.votazionev3.Model.LogTest,
+          com.oct.votazionev3.Model.LogIntegrationTest"
+          -Dspring.profiles.active=test
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Test Results (Log)"
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+  # ──────────────────────────────────────────────
+  #  5. Build JAR Artifact (after all tests pass)
+  # ──────────────────────────────────────────────
+  build-jar:
+    needs: [build-and-test, basic-tests, legacy-controller-tests, corto-admin-tests, semi-battle-tests, final-battle-tests, admin-management-tests, log-tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    if: false # Disabilitato per repository dimostrativa (era: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build JAR (skip tests)
+        run: mvn -B package -DskipTests -Dspring.profiles.active=test
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Release v${{ github.run_number }}
+          files: target/*.jar
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ──────────────────────────────────────────────
+  #  6. Docker Build & Push (after all tests pass)
+  # ──────────────────────────────────────────────
+  docker-build-push:
+    needs: [build-and-test, basic-tests, legacy-controller-tests, corto-admin-tests, semi-battle-tests, final-battle-tests, admin-management-tests, log-tests]
+    runs-on: ubuntu-latest
+    if: false # Disabilitato per repository dimostrativa (era: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'))
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/votazionev3:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/votazionev3:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ... (dopo docker-build-push)
+    # ... (tutto il resto della pipeline sopra rimane uguale)
+
+  deploy-to-server:
+      needs: docker-build-push
+      runs-on: ubuntu-latest
+      if: false # Disabilitato per repository dimostrativa
+      steps:
+        - name: Deploy via SSH
+          uses: appleboy/ssh-action@v1.0.3
+          with:
+            host: ${{ secrets.SERVER_IP }}
+            username: ${{ secrets.SERVER_USER }}
+            key: ${{ secrets.SSH_PRIVATE_KEY }}
+            # Passiamo la variabile d'ambiente allo script SSH
+            envs: CLASSIFICA_URL
+            script: |
+              # 1. Crea il Secret su Kubernetes con l'URL dell'API
+              sudo kubectl create secret generic votazione-v3-secrets \
+                --namespace votazione-v3 \
+                --from-literal=classifica-url="$CLASSIFICA_URL" \
+                --dry-run=client -o yaml | sudo kubectl apply -f -
+
+              # 2. Applica lo YAML (crea namespace, pvc, svc, ingress)
+              sudo kubectl apply -f ~/yaml/votazione-v3-workload.yaml
+
+              # 3. Forza il restart per scaricare l'immagine appena pushata
+              sudo kubectl rollout restart deployment/votazione-app -n votazione-v3
+
+              # 4. Verifica lo stato
+              sudo kubectl rollout status deployment/votazione-app -n votazione-v3
+          env:
+            # Inserisci qui l'URL completo. Assicurati di lasciare lo slash / finale se le tue API lo richiedono
+            CLASSIFICA_URL: "https://gare-oct.run.place/votazione-fotografica/"

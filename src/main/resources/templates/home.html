@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Giuria - Finali Nazionali OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="logo-header">
+        <p>Portale Giuria - Finali Nazionali</p>
+        <h1 th:text="'Benvenuto, ' + ${giudice.getRealName()}">Benvenuto!</h1>
+    </div>
+    
+    <p class="subtitle">Sistema ufficiale di votazione per le Finali Nazionali delle Olimpiadi della Cultura e del Talento.</p>
+
+    <div class="nav-links">
+        <a sec:authorize="hasAnyRole('PARLATECI_DI')" th:href="@{/parlateci-di}" class="nav-item">
+            <i class="fas fa-comments"></i>
+            <span>Parlateci di...</span>
+        </a>
+        <a sec:authorize="hasAnyRole('PARLATECI_DI_INGLESE')" th:href="@{/parlateci-di-inglese}" class="nav-item">
+            <i class="fas fa-comments"></i>
+            <span>Parlateci di...(Inglese)</span>
+        </a>
+        <a sec:authorize="hasAnyRole('PROVA_TALENTO')" th:href="@{/prova-talento}" class="nav-item">
+            <i class="fas fa-star"></i>
+            <span>Prova Talento</span>
+        </a>
+        <a sec:authorize="hasAnyRole('CORTO_GIURIA')" th:href="@{/corto}" class="nav-item">
+            <i class="fas fa-film"></i>
+            <span>Cortometraggi (Giuria)</span>
+        </a>
+        <a sec:authorize="hasAnyRole('CORTO_POPOLARE')" th:href="@{/corto-popolare}" class="nav-item">
+            <i class="fas fa-film"></i>
+            <span>Cortometraggi (Commissione Popolare)</span>
+        </a>
+        <a sec:authorize="hasAnyRole('CORTO_POPOLARE')" th:href="@{/corto-popolare-finale}" class="nav-item">
+            <i class="fas fa-film"></i>
+            <span>Finale Cortometraggi (Commissione Popolare)</span>
+        </a>
+        <a sec:authorize="hasAnyRole('BATTLE_DANZA','COMMISSIONE_BATTLE_DANZA')" th:href="@{/battle(categoria='Danza')}" class="nav-item">
+            <i class="fas fa-fire"></i>
+            <span>Battle Danza</span>
+        </a>
+        <a sec:authorize="hasAnyRole('BATTLE_RECITAZIONE','COMMISSIONE_BATTLE_RECITAZIONE')" th:href="@{/battle(categoria='Recitazione')}" class="nav-item">
+            <i class="fas fa-fire"></i>
+            <span>Battle Recitazione</span>
+        </a>
+        <a sec:authorize="hasAnyRole('BATTLE_CANTO','COMMISSIONE_BATTLE_CANTO')" th:href="@{/battle(categoria='Canto')}" class="nav-item">
+            <i class="fas fa-fire"></i>
+            <span>Battle Canto</span>
+        </a>
+        <a sec:authorize="hasAnyRole('BATTLE_MUSICA','COMMISSIONE_BATTLE_MUSICA')" th:href="@{/battle(categoria='Musica')}" class="nav-item">
+            <i class="fas fa-fire"></i>
+            <span>Battle Musica</span>
+        </a>
+    </div>
+
+    <div class="logout-container">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Termina Sessione Giudice
+            </button>
+        </form>
+    </div>
+    
+    <div class="footer-info">
+        Eccellenza, Cultura e Talento
+    <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</div>
+
+</body>
+</html>

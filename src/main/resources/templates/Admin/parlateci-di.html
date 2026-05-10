@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classifica Parlateci di... - Admin OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-voti.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="admin-container">
+    <a th:href="@{/admin}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+    </a>
+
+    <div class="logo-header" style="text-align: left; margin-bottom: 2rem;">
+        <p>Classifiche Live</p>
+        <h1>Parlateci di...</h1>
+    </div>
+
+    <div class="header-actions">
+        <div class="search-filter">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="squadraSearch" placeholder="Cerca squadra...">
+            </div>
+        </div>
+        <button class="btn-export" onclick="window.print()">
+            <i class="fas fa-print"></i> Stampa Report
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="rankingsTable">
+            <thead>
+                <tr>
+                    <th data-sort="nome">Squadra <i class="fas fa-sort"></i></th>
+                    <th data-sort="media">Media Voti <i class="fas fa-sort"></i></th>
+                    <th data-sort="inglese">Inglese <i class="fas fa-sort"></i></th>
+                    <th>Dettaglio Voti Giudici</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${squadre}" 
+                    th:data-nome="${s.nome}" 
+                    th:data-media="${s.parlateciDi.isEmpty() ? 0 : s.votoParlateciDi()}"
+                    th:data-inglese="${s.votoParlateciDiIng()}">
+                    <td>
+                        <div class="squadra-name" th:text="${s.nome}">Nome Squadra</div>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+                            <span class="score-badge score-total" 
+                                  th:text="${s.parlateciDi.isEmpty() ? 'N/D' : #numbers.formatDecimal(s.votoParlateciDi(), 1, 2)}">
+                                0.00
+                            </span>
+                            <div style="font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 4px;">
+                                <i class="fas fa-check-circle" th:style="${s.parlateciDi.size() == giudici.size() ? 'color: #16a34a' : 'opacity: 0.3'}"></i>
+                                <span th:text="${s.parlateciDi.size()} + '/' + ${giudici.size()}">0/0</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+                            <span class="score-badge" 
+                                  style="background-color: #f0fdf4; color: #16a34a;"
+                                  th:text="${#numbers.formatDecimal(s.votoParlateciDiIng(), 1, 0)}">
+                                0
+                            </span>
+                            <div style="font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 4px;">
+                                <i class="fas fa-check-circle" th:style="${s.parlateciDiIng.size() == giudiciIng.size() ? 'color: #16a34a' : 'opacity: 0.3'}"></i>
+                                <span th:text="${s.parlateciDiIng.size()} + '/' + ${giudiciIng.size()}">0/0</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="voti-dettaglio">
+                            <div th:if="${s.parlateciDi.isEmpty() && s.parlateciDiIng.isEmpty()}" style="font-style: italic; opacity: 0.6;">
+                                Nessun voto ricevuto
+                            </div>
+                            <div th:each="v : ${s.parlateciDi}" style="margin-bottom: 0.75rem; border-bottom: 1px dashed #e2e8f0; padding-bottom: 0.5rem;">
+                                <div class="giudice-tag" style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>
+                                        <i class="fas fa-user-circle"></i> <span th:text="${v.giudice.realName}">Giudice</span>
+                                    </span>
+                                    <button class="btn-delete" 
+                                            th:data-squadra="${s.id}" 
+                                            th:data-squadra-nome="${s.nome}" 
+                                            th:data-giudice="${v.giudice.username}" 
+                                            onclick="deleteVoto(this)" 
+                                            title="Elimina questo voto">
+                                        <i class="fas fa-trash-can"></i>
+                                    </button>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; margin-top: 0.25rem;">
+                                    <div class="category-voto">
+                                        <span class="category-label">Messaggio</span>
+                                        <strong th:text="${v.individuazione_del_messaggio}">0</strong>
+                                    </div>
+                                    <div class="category-voto">
+                                        <span class="category-label">Lessico</span>
+                                        <strong th:text="${v.correttezza_lessicale}">0</strong>
+                                    </div>
+                                    <div class="category-voto">
+                                        <span class="category-label">Esposizione</span>
+                                        <strong th:text="${v.argomentazione}">0</strong>
+                                    </div>
+                                    <div class="category-voto">
+                                        <span class="category-label">Conoscenza</span>
+                                        <strong th:text="${v.conoscenza_argomento}">0</strong>
+                                    </div>
+                                    <div class="category-voto">
+                                        <span class="category-label">Totale</span>
+                                        <strong style="color: var(--primary-600);" th:text="${v.votoTotale}">0</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Dettaglio Voti Inglese -->
+                            <div th:if="${!s.parlateciDiIng.isEmpty()}" style="margin-top: 1rem; border-top: 2px solid #e2e8f0; padding-top: 0.5rem;">
+                                <h4 style="font-size: 0.9rem; margin-bottom: 0.5rem; color: #16a34a;">Voti Inglese</h4>
+                                <div th:each="vIng : ${s.parlateciDiIng}" style="margin-bottom: 0.5rem; border-bottom: 1px dashed #e2e8f0; padding-bottom: 0.5rem;">
+                                    <div class="giudice-tag" style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span>
+                                            <i class="fas fa-user-circle"></i> <span th:text="${vIng.giudice.realName}">Giudice</span>
+                                        </span>
+                                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                            <strong th:text="${vIng.parlateci_di_ing}">0</strong>
+                                            <button class="btn-delete" 
+                                                    th:data-squadra="${s.id}" 
+                                                    th:data-squadra-nome="${s.nome}" 
+                                                    th:data-giudice="${vIng.giudice.username}" 
+                                                    onclick="deleteIng(this)" 
+                                                    title="Elimina questo voto inglese">
+                                                <i class="fas fa-trash-can"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer-info">
+        Sistema di Classifica in Tempo Reale - OCT
+    <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</div>
+
+<script th:src="@{/js/admin-voti.js}"></script>
+</body>
+</html>

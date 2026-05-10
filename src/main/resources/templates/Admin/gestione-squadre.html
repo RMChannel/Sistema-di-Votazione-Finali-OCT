@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Squadre - Admin OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-voti.css}">
+    <link rel="stylesheet" th:href="@{/css/gestione-squadre.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="gestione-container">
+    <a th:href="@{/admin}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+    </a>
+
+    <div class="logo-header" style="text-align: left; margin-bottom: 2rem;">
+        <p>Configurazione Gara</p>
+        <h1>Gestione Squadre</h1>
+    </div>
+
+    <!-- Form Aggiunta Squadra -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="add-squadra-form" style="margin-bottom: 0; flex-direction: column; align-items: stretch;">
+            <h3 style="margin-top: 0; font-size: 1rem; color: var(--primary-800);"><i class="fas fa-plus-circle"></i> Singola</h3>
+            <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="newSquadraNome" placeholder="Nome squadra...">
+                <button class="btn-add" onclick="addSquadra()" style="white-space: nowrap;">Aggiungi</button>
+            </div>
+        </div>
+        
+        <div class="add-squadra-form" style="margin-bottom: 0; flex-direction: column; align-items: stretch; height: 100%;">
+            <h3 style="margin-top: 0; margin-bottom: 1rem; font-size: 1rem; color: var(--primary-800);"><i class="fas fa-layer-group"></i> Massiva (separate da virgola)</h3>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; flex-grow: 1;">
+                <input type="text" id="bulkSquadreNomi" placeholder="Squadra A, Squadra B, Squadra C..." style="width: 100%;">
+                <button class="btn-add" onclick="addSquadreBulk()" style="width: 100%; background: var(--primary-700); border-radius: var(--radius-md); padding: 0.8rem;">
+                    <i class="fas fa-check-double"></i> Aggiungi Squadre
+                </button>
+            </div>
+        </div>
+
+        <div class="add-squadra-form" style="margin-bottom: 0; flex-direction: column; align-items: stretch; height: 100%;">
+            <h3 style="margin-top: 0; margin-bottom: 1rem; font-size: 1rem; color: var(--primary-800);"><i class="fas fa-file-csv"></i> Importa CSV</h3>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; flex-grow: 1;">
+                <label class="csv-upload-label" for="csvFileInput">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span id="csvFileName">Scegli un file CSV...</span>
+                </label>
+                <input type="file" id="csvFileInput" accept=".csv" style="display: none;" onchange="updateCsvFileName(this)">
+                <button class="btn-add btn-csv" onclick="addSquadreCSV()" style="width: 100%; border-radius: var(--radius-md); padding: 0.8rem;">
+                    <i class="fas fa-upload"></i> Importa Squadre
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-actions" style="margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
+        <div class="search-filter" style="flex-grow: 1;">
+            <div class="search-input-wrapper" style="position: relative;">
+                <i class="fas fa-search" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                <input type="text" id="squadraSearch" placeholder="Cerca squadra..." style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md);">
+            </div>
+        </div>
+        <button class="btn-delete-all" onclick="removeAllSquadre()" style="background-color: #ef4444; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius-md); cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s;">
+            <i class="fas fa-trash-arrow-up"></i> Elimina Tutto
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome Squadra</th>
+                    <th style="text-align: center;">Pianificazione Giorni (1/2)</th>
+                    <th style="text-align: right;">Azioni</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${squadre}" class="squadra-row">
+                    <td>
+                        <div class="squadra-name" th:text="${s.nome}">Nome Squadra</div>
+                    </td>
+                    <td>
+                        <div class="day-toggle-group">
+                            <div style="display: flex; justify-content: center; gap: 3rem; align-items: flex-start;">
+                                <!-- Parlateci Di Toggle -->
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+                                    <span style="font-size: 0.7rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted);">Parlateci Di</span>
+                                    <div class="switch-wrapper">
+                                        <span class="day-indicator" th:classappend="${s.primoGiornoParlateciDi ? 'active' : ''}">1</span>
+                                        <label class="switch">
+                                            <input type="checkbox" th:checked="${!s.primoGiornoParlateciDi}"
+                                                   th:data-id="${s.id}" th:data-nome="${s.nome}"
+                                                   onchange="toggleDay(this)">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span class="day-indicator" th:classappend="${!s.primoGiornoParlateciDi ? 'active' : ''}">2</span>
+                                    </div>
+                                </div>
+
+                                <!-- Prova Talento Toggle -->
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+                                    <span style="font-size: 0.7rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted);">Prova Talento</span>
+                                    <div class="switch-wrapper">
+                                        <span class="day-indicator" th:classappend="${!s.primoGiornoParlateciDi ? 'active' : ''}">1</span>
+                                        <label class="switch">
+                                            <input type="checkbox" th:checked="${s.primoGiornoParlateciDi}"
+                                                   th:data-id="${s.id}" th:data-nome="${s.nome}"
+                                                   onchange="toggleDay(this)">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span class="day-indicator" th:classappend="${s.primoGiornoParlateciDi ? 'active' : ''}">2</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="text-align: center; margin-top: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--primary-600);">
+                                <span th:text="${s.primoGiornoParlateciDi ? 'Talento: Giorno 2 | Parlateci: Giorno 1' : 'Talento: Giorno 1 | Parlateci: Giorno 2'}"></span>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="btn-delete-squadra" 
+                                th:data-id="${s.id}" th:data-nome="${s.nome}"
+                                onclick="removeSquadra(this)" title="Elimina squadra">
+                            <i class="fas fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer-info">
+        Area Gestione Tecnica - OCT
+    <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</div>
+
+<script th:src="@{/js/gestione-squadre.js}"></script>
+</body>
+</html>

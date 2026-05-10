@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finale non disponibile - Finali Nazionali OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/corto-popolare-finale.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="status-container">
+    <div class="status-icon info">
+        <i class="fas fa-info-circle"></i>
+    </div>
+    <h2>Finale in Sospeso</h2>
+    <p>Le squadre finaliste non sono ancora state determinate per tutti i giorni di gara. Per favore, attendi che la giuria completi le votazioni preliminari.</p>
+    
+    <a th:href="@{/home}" class="btn-submit" style="text-decoration: none;">
+        Torna alla Dashboard
+    </a>
+</div>
+
+
+    <div class="footer-info">
+        <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</body>
+</html>

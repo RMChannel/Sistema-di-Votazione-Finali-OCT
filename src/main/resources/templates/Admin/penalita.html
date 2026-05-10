@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Penalità - Admin OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-voti.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-penalita.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="admin-container">
+    <a th:href="@{/admin}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+    </a>
+
+    <div class="logo-header" style="text-align: left; margin-bottom: 2rem;">
+        <p>Configurazione Punteggi</p>
+        <h1>Gestione Penalità Squadre</h1>
+    </div>
+
+    <div class="header-actions">
+        <div class="search-filter">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="squadraSearch" placeholder="Cerca squadra..." onkeyup="filterSquadre()">
+            </div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="penalitaTable">
+            <thead>
+                <tr>
+                    <th onclick="sortTable(0)" style="cursor: pointer;">Squadra <i class="fas fa-sort"></i></th>
+                    <th style="text-align: center;">Pen. Talento (-10 punti)</th>
+                    <th style="text-align: center;">Pen. Parlateci (-5 punti)</th>
+                    <th style="text-align: center;">Pen. Corto (Intero)</th>
+                    <th style="text-align: center;">Altro (Intero)</th>
+                    <th style="text-align: center;">Motivazione</th>
+                    <th style="text-align: center;">Totale</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${squadre}" class="squadra-row" th:data-id="${s.id}">
+                    <td>
+                        <div class="squadra-name" th:text="${s.nome}">Nome Squadra</div>
+                    </td>
+                    <td>
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" th:id="'penProvaTalento-' + ${s.id}" 
+                                   th:checked="${s.penalita != null ? s.penalita.penProvaTalento : false}">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" th:id="'penParlateciDi-' + ${s.id}" 
+                                   th:checked="${s.penalita != null ? s.penalita.penParlateciDi : false}">
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <input type="number" th:id="'penCorto-' + ${s.id}" class="pen-input-number" 
+                               th:value="${s.penalita != null ? s.penalita.penCorto : 0}" min="0">
+                    </td>
+                    <td style="text-align: center;">
+                        <input type="number" th:id="'altro-' + ${s.id}" class="pen-input-number" 
+                               th:value="${s.penalita != null ? s.penalita.altro : 0}" min="0">
+                    </td>
+                    <td style="text-align: center;">
+                        <input type="text" th:id="'motivazione-' + ${s.id}" 
+                               th:value="${s.penalita != null ? s.penalita.motivazione : ''}" 
+                               placeholder="Motivazione..."
+                               style="width: 150px; padding: 0.5rem; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md);">
+                    </td>
+                    <td style="text-align: center;">
+                        <span th:id="'totale-' + ${s.id}" class="score-badge" 
+                              th:classappend="${s.penalita != null && s.penalita.totale() < 0 ? 'score-negative' : 'score-total'}"
+                              th:text="${s.penalita != null ? s.penalita.totale() : 0}">0</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer-info">
+        Area Gestione Penalità - OCT
+        <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</div>
+
+<script th:src="@{/js/admin-penalita.js}"></script>
+</body>
+</html>

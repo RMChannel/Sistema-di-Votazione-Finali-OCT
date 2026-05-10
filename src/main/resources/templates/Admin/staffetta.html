@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Staffetta - Admin OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-voti.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+    <style>
+        .staffetta-input-group {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            align-items: center;
+        }
+        .staffetta-input-group input {
+            width: 80px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-sm);
+            padding: 0.5rem;
+            font-family: inherit;
+        }
+        .staffetta-input-group .btn-add-voto {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            background: var(--primary-600);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .staffetta-input-group .btn-add-voto:hover {
+            background: var(--primary-700);
+        }
+        td.actions-cell {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    <a th:href="@{/admin}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+    </a>
+
+    <div class="logo-header" style="text-align: left; margin-bottom: 2rem;">
+        <p>Classifiche Live</p>
+        <h1>Staffetta</h1>
+    </div>
+
+    <div class="header-actions">
+        <div class="search-filter">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="squadraSearch" placeholder="Cerca squadra...">
+            </div>
+        </div>
+        <button class="btn-export" onclick="window.print()">
+            <i class="fas fa-print"></i> Stampa Report
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="rankingsTable">
+            <thead>
+                <tr>
+                    <th data-sort="nome">Squadra <i class="fas fa-sort"></i></th>
+                    <th data-sort="voto">Punteggio <i class="fas fa-sort"></i></th>
+                    <th style="min-width: 200px;">Azioni</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${squadre}" 
+                    th:data-nome="${s.nome}" 
+                    th:data-voto="${s.votoStaffetta == null ? -1 : s.votoStaffetta}">
+                    <td>
+                        <div class="squadra-name" th:text="${s.nome}">Nome Squadra</div>
+                    </td>
+                    <td>
+                        <span class="score-badge score-total" 
+                              th:text="${s.votoStaffetta == null ? 'N/D' : s.votoStaffetta}">
+                            0
+                        </span>
+                    </td>
+                    <td class="actions-cell">
+                        <div th:if="${s.votoStaffetta != null}">
+                            <button class="btn-delete" 
+                                    th:data-squadra="${s.id}" 
+                                    th:data-squadra-nome="${s.nome}" 
+                                    onclick="deleteStaffetta(this)" 
+                                    title="Elimina punteggio">
+                                <i class="fas fa-trash-can"></i> Rimuovi
+                            </button>
+                        </div>
+                        <div th:if="${s.votoStaffetta == null}" class="staffetta-input-group">
+                            <input type="number" min="0" max="9" th:id="'voto-' + ${s.id}" placeholder="Voto" title="Punteggio Max 9">
+                            <button class="btn-add-voto" 
+                                    th:data-squadra="${s.id}" 
+                                    th:data-squadra-nome="${s.nome}" 
+                                    onclick="addStaffetta(this)">
+                                <i class="fas fa-plus"></i> Aggiungi
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer-info">
+        Sistema di Gestione Voti - OCT
+    <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</div>
+
+<script th:src="@{/js/admin-voti.js}"></script>
+</body>
+</html>

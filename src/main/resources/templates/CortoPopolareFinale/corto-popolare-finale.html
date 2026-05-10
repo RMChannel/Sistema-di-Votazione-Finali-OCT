@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finale Cortometraggi - Commissione Popolare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/corto-popolare-finale.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="finale-container">
+    <div class="finale-header">
+        <p class="giudice-info">Giudice: <span th:text="${giudice.getRealName()}">Nome Giudice</span></p>
+        <h2>Finale Cortometraggi</h2>
+        <p class="subtitle" style="color: var(--text-muted); margin-top: 10px;">Seleziona la squadra che preferisci tra le tre finaliste e assegna un punteggio da 0 a 10.</p>
+    </div>
+
+    <form id="votingForm" th:action="@{/corto-popolare-finale/vote}" method="POST">
+        <div class="finalists-grid">
+            <!-- Finalist 1 -->
+            <div class="finalist-card">
+                <div class="podium-icon"><i class="fas fa-trophy"></i></div>
+                <div class="squadra-name" th:text="${s1.nome}">Squadra 1</div>
+                <div class="day-badge">Vincitore Giorno 1</div>
+                <input type="hidden" name="squadra1" th:value="${s1.id}">
+                <div class="metric-card" style="margin-top: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                    <div class="metric-info">
+                        <span class="metric-name" style="color: white;">Punteggio</span>
+                        <span class="metric-value-display" id="display-voto-1" style="color: white; font-weight: bold; font-size: 1.2rem;">5</span>
+                    </div>
+                    <div class="range-container">
+                        <input type="range" name="voto1" min="0" max="10" step="1" value="5" oninput="document.getElementById('display-voto-1').textContent = this.value" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Finalist 2 -->
+            <div class="finalist-card">
+                <div class="podium-icon"><i class="fas fa-trophy"></i></div>
+                <div class="squadra-name" th:text="${s2.nome}">Squadra 2</div>
+                <div class="day-badge">Vincitore Giorno 2</div>
+                <input type="hidden" name="squadra2" th:value="${s2.id}">
+                <div class="metric-card" style="margin-top: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                    <div class="metric-info">
+                        <span class="metric-name" style="color: white;">Punteggio</span>
+                        <span class="metric-value-display" id="display-voto-2" style="color: white; font-weight: bold; font-size: 1.2rem;">5</span>
+                    </div>
+                    <div class="range-container">
+                        <input type="range" name="voto2" min="0" max="10" step="1" value="5" oninput="document.getElementById('display-voto-2').textContent = this.value" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Finalist 3 -->
+            <div class="finalist-card">
+                <div class="podium-icon"><i class="fas fa-trophy"></i></div>
+                <div class="squadra-name" th:text="${s3.nome}">Squadra 3</div>
+                <div class="day-badge">Vincitore Giorno 3</div>
+                <input type="hidden" name="squadra3" th:value="${s3.id}">
+                <div class="metric-card" style="margin-top: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                    <div class="metric-info">
+                        <span class="metric-name" style="color: white;">Punteggio</span>
+                        <span class="metric-value-display" id="display-voto-3" style="color: white; font-weight: bold; font-size: 1.2rem;">5</span>
+                    </div>
+                    <div class="range-container">
+                        <input type="range" name="voto3" min="0" max="10" step="1" value="5" oninput="document.getElementById('display-voto-3').textContent = this.value" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="voting-section active" style="margin-top: 30px;">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-paper-plane"></i> Invia Tutte le Votazioni Finali
+            </button>
+        </div>
+    </form>
+
+    <div style="text-align: center;">
+        <a th:href="@{/home}" class="back-link">
+            <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Success/Error Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+        <div id="modalIconContainer">
+            <i id="modalIcon" class="fas fa-check-circle modal-icon"></i>
+        </div>
+        <h3 class="modal-title" id="modalTitle">Titolo</h3>
+        <p class="modal-text" id="modalText">Messaggio</p>
+        <div id="voteDetails" class="vote-details-container"></div>
+        <button class="btn-modal btn-modal-primary" id="closeModal">Chiudi</button>
+    </div>
+</div>
+
+<script th:src="@{/js/corto-popolare-finale.js}"></script>
+
+    <div class="footer-info">
+        <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</body>
+</html>

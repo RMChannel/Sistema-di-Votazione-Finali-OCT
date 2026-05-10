@@ -1,0 +1,189 @@
+.gestione-container {
+    background: var(--bg-card);
+    padding: 3rem 2rem;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    max-width: 1000px;
+    width: 95%;
+    margin: 2rem auto;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.add-squadra-form {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    background: #f8fafc;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1.5px solid #e2e8f0;
+}
+
+.add-squadra-form input {
+    flex-grow: 1;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid #e2e8f0;
+    border-radius: var(--radius-md);
+}
+
+.btn-add {
+    background: var(--primary-600);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-add:hover {
+    background: var(--primary-700);
+}
+
+/* Toggle Switch Styles */
+.day-toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1rem 0;
+}
+
+.toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.toggle-label {
+    font-weight: 600;
+    color: var(--primary-800);
+    font-size: 0.9rem;
+    min-width: 120px;
+}
+
+.switch-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.day-indicator {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.day-indicator.active {
+    color: var(--primary-600);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e1;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: var(--primary-600);
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px var(--primary-600);
+}
+
+input:checked + .slider:before {
+    transform: translateX(24px);
+}
+
+/* Table Specifics */
+.squadra-row td {
+    padding: 1.25rem 1rem;
+}
+
+.btn-delete-squadra {
+    color: #ef4444;
+    background: #fef2f2;
+    border: none;
+    padding: 0.5rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-delete-squadra:hover {
+    background: #fee2e2;
+    transform: scale(1.1);
+}
+
+/* CSV Upload Styles */
+.csv-upload-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 2px dashed #cbd5e1;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.csv-upload-label:hover {
+    border-color: var(--primary-500);
+    color: var(--primary-600);
+    background: #f0f5ff;
+}
+
+.btn-csv {
+    background: linear-gradient(135deg, #059669, #10b981) !important;
+}
+
+.btn-csv:hover {
+    background: linear-gradient(135deg, #047857, #059669) !important;
+}
+
+.btn-delete-all:hover {
+    background-color: #dc2626 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.btn-delete-all:active {
+    transform: translateY(0);
+}

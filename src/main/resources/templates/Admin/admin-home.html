@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pannello Amministrazione - Finali Nazionali OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-home.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="logo-header">
+        <p>Amministrazione - Finali Nazionali</p>
+        <h1 th:text="'Benvenuto, ' + ${giudice.getRealName()}">Benvenuto Admin!</h1>
+    </div>
+    
+    <p class="subtitle">Gestione centralizzata dei dati, delle squadre e consultazione delle classifiche in tempo reale.</p>
+
+    <!-- Sezione Gestione -->
+    <div class="admin-section">
+        <h2 class="section-title"><i class="fas fa-cogs"></i> Gestione Sistema</h2>
+        <div class="nav-links">
+            <a th:href="@{/admin/gestione-squadre}" class="nav-item admin-manage">
+                <i class="fas fa-users-gear"></i>
+                <span>Gestione Squadre</span>
+            </a>
+            <a th:href="@{/admin/gestione-giudici}" class="nav-item admin-manage">
+                <i class="fas fa-user-shield"></i>
+                <span>Gestione Giudici</span>
+            </a>
+            <a th:href="@{/admin/gestione-ragazzi}" class="nav-item admin-manage">
+                <i class="fas fa-fire"></i>
+                <span>Gestione Battle</span>
+            </a>
+            <a th:href="@{/admin/penalita}" class="nav-item admin-manage" style="background: #fff5f5; border-color: #feb2b2;">
+                <i class="fas fa-gavel" style="color: #e53e3e;"></i>
+                <span style="color: #c53030;">Penalità</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Sezione Classifiche -->
+    <div class="admin-section">
+        <h2 class="section-title"><i class="fas fa-trophy"></i> Classifiche Modalità</h2>
+        <div class="nav-links">
+            <a th:href="@{/admin/parlateci-di}" class="nav-item ranking">
+                <i class="fas fa-comments"></i>
+                <span>Parlateci di...</span>
+            </a>
+            <a th:href="@{/admin/prova-talento}" class="nav-item ranking">
+                <i class="fas fa-star"></i>
+                <span>Prova Talento</span>
+            </a>
+            <a th:href="@{/admin/corto}" class="nav-item ranking">
+                <i class="fas fa-film"></i>
+                <span>Cortometraggi</span>
+            </a>
+            <a th:href="@{/admin/semi-battle}" class="nav-item ranking">
+                <i class="fas fa-fire"></i>
+                <span>Semifinali Battle</span>
+            </a>
+            <a th:href="@{/admin/finale-battle}" class="nav-item ranking">
+                <i class="fas fa-flag-checkered"></i>
+                <span>Finale Battle</span>
+            </a>
+            <a th:href="@{/admin/staffetta}" class="nav-item ranking">
+                <i class="fas fa-running"></i>
+                <span>Staffetta</span>
+            </a>
+            <a th:href="@{/admin/classifica}" class="nav-item ranking" style="background: var(--primary-900); color: white; border-color: var(--primary-900);">
+                <i class="fas fa-trophy"></i>
+                <span>Classifica Generale</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="logout-container">
+        <div style="display: flex; justify-content: center; gap: 1rem;">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Termina Sessione Admin
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="footer-info">
+        Area Riservata Amministrazione - OCT
+    <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</div>
+
+</body>
+</html>

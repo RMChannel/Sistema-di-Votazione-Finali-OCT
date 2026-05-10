@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Semi Battle - Admin OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-voti.css}">
+    <link rel="stylesheet" th:href="@{/css/gestione-ragazzi.css}">
+    <link rel="stylesheet" th:href="@{/css/gestione-semi-battle.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="admin-container">
+    <a th:href="@{/admin}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+    </a>
+
+    <div class="logo-header" style="text-align: left; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <p>Classifiche Live</p>
+            <h1>Semi Battle</h1>
+        </div>
+        <div class="mode-control" style="background: white; padding: 1rem; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 1.5rem;">
+            <div class="status-indicator">
+                <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.25rem;">Stato Attuale</span>
+                <span th:if="${mode}" class="badge-final" style="background: #fef3c7; color: #92400e; padding: 0.25rem 0.75rem; border-radius: 9999px; font-weight: 800; font-size: 0.9rem; border: 1px solid #fcd34d;">
+                    <i class="fas fa-flag-checkered"></i> FASE FINALE
+                </span>
+                <span th:unless="${mode}" class="badge-semi" style="background: #dcfce7; color: #166534; padding: 0.25rem 0.75rem; border-radius: 9999px; font-weight: 800; font-size: 0.9rem; border: 1px solid #86efac;">
+                    <i class="fas fa-hourglass-half"></i> SEMIFINALI
+                </span>
+            </div>
+            <button onclick="changeBattleMode()" class="btn-primary" style="padding: 0.6rem 1.2rem; border-radius: 8px; border: none; background: var(--primary-600); color: white; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-exchange-alt"></i> Cambia Modalità
+            </button>
+        </div>
+    </div>
+
+    <div th:each="entry : ${ragazziPerCategoria}" th:if="${!entry.value.isEmpty()}">
+        <h2 class="category-header">
+            <i class="fas fa-trophy"></i> 
+            <span th:text="${entry.key}">Categoria</span>
+        </h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">Pos.</th>
+                        <th>Ragazzo</th>
+                        <th style="width: 120px;">Media Voti</th>
+                        <th>Dettaglio Voti Giudici</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r, iterStat : ${entry.value}" 
+                        th:classappend="${iterStat.index < 2 ? 'top-rank rank-' + (iterStat.index + 1) : ''}">
+                        <td>
+                            <div class="rank-badge" th:text="${iterStat.count}">1</div>
+                        </td>
+                        <td>
+                            <div class="squadra-name" th:text="${r.nome + ' ' + r.cognome}">Nome Ragazzo</div>
+                        </td>
+                        <td>
+                            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+                                <span class="score-badge score-total" 
+                                      th:text="${r.votiSemi.isEmpty() ? 'N/D' : #numbers.formatDecimal(r.votoSemi(), 1, 2)}">
+                                    0.00
+                                </span>
+                                <div th:with="catGiudici=${giudiciPerCategoria.get(entry.key)}" 
+                                     style="font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 4px;">
+                                    <i class="fas fa-check-circle" th:style="${catGiudici != null && r.votiSemi.size() == catGiudici.size() ? 'color: #16a34a' : 'opacity: 0.3'}"></i>
+                                    <span th:text="${r.votiSemi.size()} + '/' + ${catGiudici != null ? catGiudici.size() : 0}">0/0</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="voti-dettaglio">
+                                <div th:if="${r.votiSemi.isEmpty()}" style="font-style: italic; opacity: 0.6;">
+                                    Nessun voto ricevuto
+                                </div>
+                                <div th:each="v : ${r.votiSemi}" style="margin-bottom: 0.75rem; border-bottom: 1px dashed #e2e8f0; padding-bottom: 0.5rem;">
+                                    <div class="giudice-tag" style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span>
+                                            <i class="fas fa-user-circle"></i> <span th:text="${v.giudice.realName}">Giudice</span>
+                                        </span>
+                                        <button class="btn-delete" 
+                                                th:data-ragazzo="${r.id}" 
+                                                th:data-ragazzo-nome="${r.nome + ' ' + r.cognome}" 
+                                                th:data-giudice="${v.giudice.username}" 
+                                                onclick="deleteVoto(this)" 
+                                                title="Elimina questo voto">
+                                            <i class="fas fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 0.25rem;">
+                                        <div class="category-voto">
+                                            <span class="category-label">Voto Battle</span>
+                                            <strong th:text="${v.voto}">0</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer-info">
+        Sistema di Classifica in Tempo Reale - OCT
+    <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</div>
+
+<!-- Modal di Conferma -->
+<div id="deleteModal" class="modal" style="display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+    <div class="modal-content" style="background: white; padding: 2rem; border-radius: 12px; max-width: 400px; width: 90%; text-align: center;">
+        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #dc2626; margin-bottom: 1rem;"></i>
+        <h2 style="margin-bottom: 0.5rem;">Sei sicuro?</h2>
+        <p id="modalMsg" style="margin-bottom: 1.5rem; color: #64748b;">Vuoi eliminare definitivamente questo voto?</p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <button onclick="closeModal()" class="btn-secondary" style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #e2e8f0; background: white; cursor: pointer;">Annulla</button>
+            <button id="confirmDelete" class="btn-danger" style="padding: 0.5rem 1rem; border-radius: 6px; border: none; background: #dc2626; color: white; cursor: pointer;">Elimina Voto</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal di Conferma Cambio Modalità -->
+<div id="modeModal" class="modal" style="display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+    <div class="modal-content" style="background: white; padding: 2rem; border-radius: 12px; max-width: 400px; width: 90%; text-align: center;">
+        <i class="fas fa-sync-alt" style="font-size: 3rem; color: var(--primary-600); margin-bottom: 1rem;"></i>
+        <h2 style="margin-bottom: 0.5rem;">Cambio Modalità</h2>
+        <p style="margin-bottom: 1.5rem; color: #64748b;">Sei sicuro di voler cambiare la modalità della Battle? Questo influenzerà i reindirizzamenti dei giudici.</p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <button onclick="closeModeModal()" class="btn-secondary" style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #e2e8f0; background: white; cursor: pointer;">Annulla</button>
+            <button id="confirmMode" class="btn-primary" style="padding: 0.5rem 1rem; border-radius: 6px; border: none; background: var(--primary-600); color: white; font-weight: 700; cursor: pointer;">Conferma Cambio</button>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/gestione-semi-battle.js}"></script>
+</body>
+</html>

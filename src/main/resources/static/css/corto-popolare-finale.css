@@ -1,0 +1,403 @@
+.finale-container {
+    background: var(--bg-card);
+    padding: 3rem 2rem;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    max-width: 1000px;
+    width: 95%;
+    text-align: center;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    margin: 2rem 0;
+}
+
+.finale-header {
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 1.5rem;
+}
+
+.giudice-info {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.finale-header h2 {
+    color: var(--primary-900);
+    font-size: 2.25rem;
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-900));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.finalists-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.finalist-card {
+    background: var(--primary-50);
+    border: 2px solid transparent;
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 1.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.finalist-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    background: var(--white);
+    border-color: var(--primary-600);
+}
+
+.finalist-card.selected {
+    background: var(--white);
+    border-color: var(--primary-600);
+    box-shadow: var(--shadow-md);
+}
+
+.finalist-card.selected::before {
+    content: '\f058';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    color: var(--primary-600);
+    font-size: 1.5rem;
+}
+
+.podium-icon {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+    color: var(--primary-600);
+}
+
+.squadra-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--primary-900);
+    margin-bottom: 0.5rem;
+}
+
+.day-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--primary-600);
+    color: var(--white);
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    text-transform: uppercase;
+}
+
+.voting-section {
+    max-width: 500px;
+    margin: 0 auto;
+    display: none;
+}
+
+.voting-section.active {
+    display: block;
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.metric-card {
+    background: #f8fafc;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid #e2e8f0;
+}
+
+.metric-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.metric-name {
+    font-weight: 700;
+    color: var(--text-main);
+    font-size: 1.125rem;
+}
+
+.metric-value-display {
+    background: var(--primary-600);
+    color: var(--white);
+    font-weight: 800;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-size: 1.25rem;
+    min-width: 3rem;
+    text-align: center;
+}
+
+.range-container {
+    margin-top: 1.5rem;
+}
+
+input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    background: transparent;
+}
+
+input[type=range]:focus {
+    outline: none;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    cursor: pointer;
+    background: #e2e8f0;
+    border-radius: 4px;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    background: var(--primary-600);
+    cursor: pointer;
+    -webkit-appearance: none;
+    margin-top: -8px;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+    transition: var(--transition);
+}
+
+input[type=range]:hover::-webkit-slider-thumb {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.2);
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 1.25rem;
+    background: var(--primary-600);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-lg);
+    font-size: 1.125rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-submit:hover {
+    background: var(--primary-700);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+}
+
+.btn-submit:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+    margin-top: 2rem;
+}
+
+.back-link:hover {
+    color: var(--primary-600);
+}
+
+/* Status Pages (Already Voted / No Voted) */
+.status-container {
+    background: var(--bg-card);
+    padding: 5rem 3rem;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.status-icon {
+    font-size: 4rem;
+    margin-bottom: 2rem;
+}
+
+.status-icon.success { color: #10b981; }
+.status-icon.info { color: var(--primary-600); }
+
+.status-container h2 {
+    color: var(--primary-900);
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+}
+
+.status-container p {
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+}
+
+@media (max-width: 768px) {
+    .finalists-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .finale-header h2 {
+        font-size: 1.75rem;
+    }
+}
+
+/* Modal Pop-up */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.modal-content {
+    background: var(--white);
+    padding: 3.5rem 2.5rem;
+    border-radius: var(--radius-xl);
+    max-width: 440px;
+    width: 90%;
+    text-align: center;
+    transform: scale(0.9);
+    transition: var(--transition);
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-overlay.active {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-overlay.active .modal-content {
+    transform: scale(1);
+}
+
+.modal-icon {
+    font-size: 4.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.modal-success .modal-icon { color: #16a34a; }
+.modal-error .modal-icon { color: #dc2626; }
+
+.modal-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 2rem;
+    color: var(--primary-900);
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+}
+
+.modal-text {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+    font-size: 1.1rem;
+}
+
+.btn-modal {
+    padding: 1rem 2.5rem;
+    border-radius: var(--radius-md);
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1rem;
+}
+
+.btn-modal-primary {
+    background: var(--primary-600);
+    color: var(--white);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.btn-modal-primary:hover {
+    background: var(--primary-700);
+    transform: translateY(-2px);
+}
+
+.vote-details-container {
+    background: #f8fafc;
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    text-align: left;
+    display: none;
+    border: 1.5px solid #e2e8f0;
+}
+
+.vote-details-container.active {
+    display: block;
+}
+
+.voted-item-label {
+    font-weight: 800;
+    color: var(--primary-900);
+    display: block;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 0.5rem;
+    text-align: center;
+}
+
+.vote-score-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    gap: 10px;
+}
+
+.vote-score-name {
+    font-weight: 600;
+}
+
+.vote-score-value {
+    font-weight: 800;
+    color: var(--primary-600);
+}

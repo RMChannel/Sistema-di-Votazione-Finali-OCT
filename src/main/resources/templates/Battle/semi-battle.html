@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta name="context-path" th:content="@{/}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semi Battle - Finali Nazionali OCT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/semi-battle.css}">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<div class="voting-container">
+    <div class="voting-header">
+        <p class="giudice-info">Giudice: <span th:text="${giudice.getRealName()}">Nome Giudice</span></p>
+        <h2 th:text="${titolo}">Semi Battle</h2>
+    </div>
+
+    <!-- Step 1: Selection -->
+    <div id="selectionStep" class="selection-step">
+        <h3 class="form-label" style="text-align: center; margin-bottom: 20px;">Seleziona il Ragazzo</h3>
+
+        <div class="search-container">
+            <i class="fas fa-search"></i>
+            <input type="text" id="squadraSearch" placeholder="Cerca ragazzo...">
+        </div>
+
+        <!-- Ragazzo Grid -->
+        <div th:if="${#lists.isEmpty(ragazzi)}" class="empty-state" style="padding: 2rem 1rem;">
+            <i class="fas fa-check-circle" style="font-size: 3rem;"></i>
+            <h3>Ottimo lavoro!</h3>
+            <p>Non ci sono ragazzi da votare in questa categoria.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(ragazzi)}" class="squadra-grid" id="squadraGrid">
+            <div th:each="r : ${ragazzi}" 
+                 class="squadra-card" 
+                 th:data-id="${r.id}" 
+                 th:data-nome="${r.nome + ' ' + r.cognome}">
+                <span th:text="${r.nome + ' ' + r.cognome}">Nome Ragazzo</span>
+            </div>
+        </div>
+
+        <div class="history-btn-container">
+            <button type="button" class="btn-history" id="openHistory">
+                <i class="fas fa-history"></i> Cronologia Voti
+            </button>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a th:href="@{/home}" class="back-link">
+                <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Step 2: Voting -->
+    <div id="votingStep" class="voting-step">
+        <div class="step-header">
+            <button type="button" id="backToSelection" class="btn-back-to-selection">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="selected-squadra-name" id="selectedSquadraDisplay">Nome Ragazzo</div>
+        </div>
+
+        <form id="votingForm" th:action="@{${endpoint}}" method="POST">
+            <input type="hidden" name="ragazzo" id="selectedSquadraId" required>
+            <input type="hidden" name="categoria" th:value="${categoria}">
+
+            <div class="metrics-grid">
+                <div th:each="m : ${metriche}" class="metric-card">
+                    <div class="metric-info">
+                        <span class="metric-name" th:text="${m.descrizione}">Nome Metrica</span>
+                        <span class="metric-value-display" th:id="'display-' + ${m.nome}" th:text="${m.startValue}">0</span>
+                    </div>
+                    <div class="range-container">
+                        <input type="range" 
+                               th:name="${m.nome}" 
+                               th:min="${m.startValue}" 
+                               th:max="${m.finalValue}" 
+                               th:step="${m.step}" 
+                               th:value="${m.startValue}" 
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="total-preview">
+                <span class="total-preview-label">Punteggio Totale</span>
+                <span class="total-preview-value" id="totalScoreDisplay">0</span>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-paper-plane"></i> Invia Votazione
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModalOverlay">
+    <div class="modal-content large">
+        <h3 class="modal-title"><i class="fas fa-history"></i> Cronologia Voti</h3>
+        
+        <div th:if="${#lists.isEmpty(ragazziVotati)}" class="empty-state">
+            <p>Nessun ragazzo votato ancora.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(ragazziVotati)}" class="history-grid" style="grid-template-columns: 1fr; text-align: left;">
+            <div th:each="r : ${ragazziVotati}" class="history-card">
+                <div class="history-card-header">
+                    <span class="history-team-name" th:text="${r.nome + ' ' + r.cognome}">Nome Ragazzo</span>
+                    <span class="status-badge"><i class="fas fa-check"></i> Votato</span>
+                </div>
+                <div class="history-scores">
+                    <div th:each="m : ${metriche}" class="score-item">
+                        <span th:text="${m.descrizione} + ':'">Metrica:</span>
+                        <strong th:text="${historyMap.get(r.id).get(m.nome)}">0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px;">
+            <button class="btn-modal btn-modal-primary" id="closeHistory">Chiudi</button>
+        </div>
+    </div>
+</div>
+
+<!-- Success/Error Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+        <div id="modalIconContainer">
+            <i id="modalIcon" class="fas fa-check-circle modal-icon"></i>
+        </div>
+        <h3 class="modal-title" id="modalTitle">Titolo</h3>
+        <p class="modal-text" id="modalText">Messaggio</p>
+        <div id="voteDetails" class="vote-details-container"></div>
+        <button class="btn-modal btn-modal-primary" id="closeModal">Chiudi</button>
+    </div>
+</div>
+
+<script th:src="@{/js/semi-battle.js}"></script>
+
+    <div class="footer-info">
+        <div style="margin-top: 8px;">Made with ❤️ by <a href="https://github.com/RMChannel" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">Cito Roberto</a></div>
+    </div>
+</body>
+</html>

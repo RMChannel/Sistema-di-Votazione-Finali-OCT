@@ -1,0 +1,12 @@
+@import url('select-squadra.css');
+
+/* Specific styles for semi-battle if any */
+.squadra-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.squadra-card {
+    min-height: 100px;
+    flex-direction: column;
+    gap: 5px;
+}
