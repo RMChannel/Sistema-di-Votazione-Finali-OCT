@@ -21,7 +21,7 @@ Questa piattaforma offre un ambiente sicuro e strutturato per la giuria tecnica,
 
 #### 🔗 Link Utili
 * **Sito Ufficiale OCT:** [olimpiadidellacultura.it](https://www.olimpiadidellacultura.it/)
-* **Votazione Fotografica (Modulo Esterno):** [GitHub Repository](https://github.com/RMChannel/Votazione-Fotografica-OCT)
+* **Votazione Fotografica (Modulo Esterno):** [GitHub Repository](https://github.com/roberto-cito/Votazione-Fotografica-OCT)
 
 ---
 
@@ -143,7 +143,7 @@ Tuttavia, **VotazioneV3** necessita dei punteggi fotografici per calcolare la cl
 *   **Sicurezza e Parametri:** La chiamata è protetta da un `apicode` configurato in `application.properties`, un segreto condiviso lungo 255 caratteri che autorizza il server VotazioneV3 a bypassare la sicurezza di sessione dell'altro servizio.
 *   **Elaborazione:** Il JSON ricevuto viene deserializzato in una lista di `ControlSquadraDTO`. Il servizio estrae la media dei voti e i dettagli per mapparli ("matchando" i nomi delle squadre) con le entità locali prima di generare la graduatoria generale.
 
-🔗 **Link al Modulo Esterno:** Scopri di più su come funziona l'app per i caricamenti delle foto qui: **[Votazione Fotografica OCT](https://github.com/RMChannel/Votazione-Fotografica-OCT)**.
+🔗 **Link al Modulo Esterno:** Scopri di più su come funziona l'app per i caricamenti delle foto qui: **[Votazione Fotografica OCT](https://github.com/roberto-cito/Votazione-Fotografica-OCT)**.
 
 ---
 
